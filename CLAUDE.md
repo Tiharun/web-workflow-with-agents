@@ -13,7 +13,7 @@
 - 빌드: 없음(파일을 그대로 배포)
 - 그림: `npm run images` — favicon PNG·apple-touch-icon·OG 그림(`assets/`)을 만든다. siteConfig 이름·설명, 토큰 색, `assets/favicon.svg`·`tools/og.html`을 바꾸면 다시 실행
 - 테스트:
-  - `npm test` — 단위(node:test) + DOM(Playwright, `tests/dom`) + e2e(Playwright). 테스트 서버는 `tests/serve.py`가 8123 포트로 자동 실행
+  - `npm test` — 단위(node:test) + DOM(Playwright, `tests/dom`) + e2e(Playwright). 테스트 서버는 `tests/serve.py`가 8123 포트로 자동 실행(Windows가 그 포트 범위를 예약해 WinError 10013이 나면 `$env:TEST_PORT=8299`로 바꾼다. 예약 범위 확인: `netsh interface ipv4 show excludedportrange protocol=tcp`)
   - `npm run test:visual` — 시각 기준 대조(375·768·1280·1440 × 라이트·다크, Windows 기준 이미지). 갱신: `npm run test:visual -- --update-snapshots=all`(그냥 `--update-snapshots`는 허용 오차 안의 이미지를 다시 쓰지 않는다)
   - 슬롭 검사: `node ~/.claude/skills/hallmark/scripts/sloplint.mjs css/tokens.css css/base.css css/site.css index.html --genre modern-minimal --scope app`
   - 디자인 검사: `impeccable detect --json <파일>`

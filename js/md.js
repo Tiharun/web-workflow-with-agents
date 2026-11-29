@@ -194,6 +194,8 @@ function markLinks(root, guide) {
 }
 
 const BOX = /[─│┌└┐┘├┤▶◀]/;
+/** 이 줄 수를 넘는 프롬프트 카드는 앞부분만 보이게 접는다. 가이드의 보통 프롬프트는 23줄 이하다(측정, 2026-11-29). */
+export const FOLD_LINES = 40;
 
 function shapeCodeBlocks(root) {
   root.querySelectorAll('pre > code').forEach((code) => {
@@ -216,7 +218,41 @@ function shapeCodeBlocks(root) {
     card.innerHTML = `<div class="prompt__bar">${label}<button type="button" class="btn-copy" data-copy aria-label="${ui.copy}">${icon('copy')}<span data-copy-label>${ui.copy}</span></button></div>`;
     pre.replaceWith(card);
     card.append(pre);
+    const count = code.textContent.split('\n').length;
+    if (count > FOLD_LINES) foldCard(card, pre, count);
   });
+}
+
+let foldSeq = 0;
+/** 긴 카드: 앞부분만 보이고 아래는 흐려진다. 원문·복사는 그대로이고 버튼으로 펼치고 접는다(togglePromptFold). */
+function foldCard(card, pre, count) {
+  pre.id = `prompt-body-${++foldSeq}`;
+  card.classList.add('prompt--long', 'is-folded');
+  card.dataset.lines = String(count);
+  card.insertAdjacentHTML('beforeend', `<div class="prompt__more"><button type="button" class="btn-copy prompt__toggle" data-fold aria-expanded="false" aria-controls="${pre.id}">${icon('chevron', 'icon prompt__chev')}<span data-fold-label>${foldLabel(count, true)}</span></button></div>`);
+}
+
+/** 접혀 있으면 "전체 보기 (N줄)", 펼쳐져 있으면 "접기". */
+function foldLabel(count, folded) {
+  return folded ? `${ui.expand} (${count}${ui.lineUnit})` : ui.collapse;
+}
+
+/**
+ * 펼치기·접기 버튼을 누르면 부른다. 높이는 움직이지 않고 바로 바뀐다(모션은 transform·opacity만).
+ * 접을 때는 위 글이 줄어든 만큼 화면을 되돌려 버튼이 같은 자리에 남게 한다(읽던 곳·초점을 잃지 않게).
+ */
+export function togglePromptFold(btn) {
+  const card = btn.closest('.prompt');
+  const pre = card.querySelector('pre');
+  const fold = !card.classList.contains('is-folded');
+  const before = btn.getBoundingClientRect().top;
+  card.classList.toggle('is-folded', fold);
+  btn.setAttribute('aria-expanded', String(!fold));
+  btn.querySelector('[data-fold-label]').textContent = foldLabel(card.dataset.lines, fold);
+  if (!fold) return;
+  pre.scrollTop = 0; // 찾기(Ctrl+F)가 접힌 안쪽을 굴려 놓았을 수 있다
+  const shift = btn.getBoundingClientRect().top - before;
+  if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
 }
 
 /** 글자 그림의 칸 맞춤: 한글 같은 전각 글자는 2칸, 그 밖의 비ASCII 글자는 1칸 폭으로 고정한다. */

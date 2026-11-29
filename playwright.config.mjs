@@ -3,6 +3,8 @@ import { defineConfig } from '@playwright/test';
 
 const widths = [375, 768, 1280, 1440];
 const schemes = ['light', 'dark'];
+// Windows(Hyper-V·WSL)가 8123이 든 포트 범위를 예약하면 서버가 뜨지 못한다(측정: WinError 10013). 그때는 TEST_PORT로 바꾼다.
+const port = Number(process.env.TEST_PORT) || 8123;
 
 export default defineConfig({
   testDir: './tests',
@@ -10,12 +12,12 @@ export default defineConfig({
   workers: 4,
   webServer: {
     // 개발용 8000과 겹치지 않는 포트. http.server 대신 대기열을 늘린 tests/serve.py를 쓴다.
-    command: 'python tests/serve.py 8123',
-    url: 'http://127.0.0.1:8123',
+    command: `python tests/serve.py ${port}`,
+    url: `http://127.0.0.1:${port}`,
     reuseExistingServer: false,
   },
   // GSAP(JS) 모션은 Playwright가 멈추지 못하므로 전체를 '동작 줄이기'로 돌린다.
-  use: { baseURL: 'http://127.0.0.1:8123', reducedMotion: 'reduce' },
+  use: { baseURL: `http://127.0.0.1:${port}`, reducedMotion: 'reduce' },
   snapshotPathTemplate: '{testDir}/{testFileDir}/__screenshots__/{platform}/{projectName}/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002 } },
   projects: [
