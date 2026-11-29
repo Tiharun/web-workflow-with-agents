@@ -633,6 +633,17 @@ gh repo view "$(gh api user -q .login)/claude-test-sandbox" --json visibility -q
 - 빈 docs/ 폴더, 자료를 넣을 assets/ 폴더
 ```
 
+**디자인 요소들**
+
+```text
+* 영역 별로 Alignment, Visual Hierarchy, Consistency, Focal Point, Readability, Visual Weight, Balance, Density, Touch Target, Dark Pattern, Cognitive Load으로 가독성, 가시성, 시인성을 정밀하고 신경써야 합니다.
+* Jakob's Law, Mental Model으로 사용자들이 손쉽게 흐름을 이어갈 수 있도록 해야 합니다.
+* Stagger, Microinteraction, Parallax, Context Menu, Radio Button, Dropdown, Modal, Select Box, Placeholder, Skeleton UI, Badge, Chip, Card, Loading Spinner, Notification Dot, Hamburger Menu, Drawer, Mega Menu, Active Menu, Kebab Menu, Responsive Web Design, Scroll Reveal, Smooth Scroll, Open Graph, Shimmer 등등을 포함하여 더 다양한 기능을 적재적소에 적극적으로 정말하게 활용하여 사이트에 품질과 생동감을 줍니다.
+* Responsive Web Design은 매우매우 중요한 요소입니다. 해상도에 따라 자연스럽게 예쁘게 레이아웃이나 컴포넌트나 폰트, 문구 등등 여러 요소들이 잘 이동되고 알맞게 배치되게 하여 사용자가 이질감없이 흐름을 이어갈 수 있어야 합니다. 반응형은 꼭 신경써서 구현하세요. 
+* 관리자 페이지에서 전반적인 핵심 기능들을 Feature Flag나 설정으로 관리할 수 있게 합니다.
+* **위에 적은 모든 요소들은 모두 중요합니다. 잘 지켜 웹디자인해 주시길 바랍니다**
+```
+
 **자료 준비 (직접)**
 
 - 실제 자료를 `assets/`에 모아 둡니다: 사진, 로고, 후기 원문(공개 동의), 수치. 장르별 예는 위 대조표의 '실제 자료' 행을 봅니다.
