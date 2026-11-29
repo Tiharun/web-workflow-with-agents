@@ -1,4 +1,4 @@
-// 앱 시작: 헤더, 해시 라우터(#/, #/<가이드>, #/<가이드>/<제목 id>, 그 밖은 찾을 수 없음), 복사 버튼.
+// 앱 시작: 헤더, 해시 라우터(#/, #/<가이드>, #/<가이드>/<제목 id>, 그 밖은 찾을 수 없음), 복사 버튼, 긴 프롬프트 카드 펼치기·접기.
 import { siteConfig } from './site-config.js';
 import { parse } from './router.js';
 import { initHeader, setCurrentGuide, closeMenus } from './header.js';
@@ -7,7 +7,7 @@ import { initTooltips } from './tooltip.js';
 import { renderHome } from './home.js';
 import { renderGuide, scrollToStage } from './guide.js';
 import { focusEl } from './scroll.js';
-import { prefetchGuide } from './md.js';
+import { prefetchGuide, togglePromptFold } from './md.js';
 import { icon } from './icons.js';
 
 const { ui, site, guides } = siteConfig;
@@ -92,6 +92,10 @@ document.querySelector('.skip-link').addEventListener('click', (e) => {
 
 // 프롬프트 카드 복사
 const live = document.getElementById('live');
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-fold]');
+  if (btn) togglePromptFold(btn);
+});
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-copy]');
   if (!btn) return;

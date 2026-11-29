@@ -4,7 +4,7 @@ import { pages, openPage } from './helpers.mjs';
 import { readFileSync } from 'node:fs';
 import { siteConfig } from '../../js/site-config.js';
 import { marked } from '../../vendor/marked/marked.esm.js';
-import { rewriteHref } from '../../js/md.js';
+import { rewriteHref, FOLD_LINES } from '../../js/md.js';
 
 const { ui } = siteConfig;
 const tokens = (file, type) => {
@@ -50,6 +50,60 @@ test.describe('prompt card copy', () => {
       await expect(btn).toHaveText(ui.copy, { timeout: 3000 });
     });
   }
+});
+
+// 긴 카드: 접힌 채로도 복사는 전문, 펼치면 다 보이고, 접으면 버튼이 제자리에 남아 읽던 곳을 잃지 않는다.
+test.describe('long prompt cards fold', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+  const long = codes.map((t, i) => [t, i]).filter(([t]) => t.split('\n').length > FOLD_LINES).map(([, i]) => i);
+
+  test('only blocks over the limit fold', async ({ page }) => {
+    await openPage(page, '/#/final');
+    expect(long.length).toBeGreaterThan(0);
+    const folded = await page.locator('#doc .prompt').evaluateAll((cs) => cs.flatMap((c, i) => (c.querySelector('[data-fold]') ? [i] : [])));
+    expect(folded).toEqual(long);
+  });
+
+  test('a folded card copies the whole block, expands and collapses in place', async ({ page }) => {
+    const i = long[0];
+    await openPage(page, '/#/final');
+    const card = page.locator('#doc .prompt').nth(i);
+    const pre = card.locator('pre');
+    const btn = card.locator('button[data-fold]');
+    const overflow = () => pre.evaluate((p) => p.scrollHeight - p.clientHeight);
+    await card.scrollIntoViewIfNeeded();
+    expect(await overflow()).toBeGreaterThan(0);
+
+    await card.locator('button[data-copy]').click();
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clip.replace(/\r\n/g, '\n')).toBe(codes[i]);
+
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await expect(btn).toHaveText(ui.collapse);
+    await expect(card).not.toHaveClass(/\bis-folded\b/);
+    expect(await overflow()).toBeLessThanOrEqual(0);
+
+    await btn.scrollIntoViewIfNeeded();
+    const before = await btn.evaluate((b) => b.getBoundingClientRect().top);
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await expect(btn).toHaveText(new RegExp(`^${ui.expand}`));
+    await expect(card).toHaveClass(/\bis-folded\b/);
+    const after = await btn.evaluate((b) => b.getBoundingClientRect().top);
+    expect(Math.abs(after - before)).toBeLessThan(2);
+    await expect(btn).toBeFocused();
+  });
+
+  test('the fold toggle works from the keyboard', async ({ page }) => {
+    await openPage(page, '/#/final');
+    const btn = page.locator('#doc .prompt').nth(long[0]).locator('button[data-fold]');
+    await btn.focus();
+    await page.keyboard.press('Enter');
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Space');
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+  });
 });
 
 for (const [name, execResult, label] of [['copy falls back to execCommand', true, ui.copied], ['copy failure shows the failed label', false, ui.copyFailed]]) {

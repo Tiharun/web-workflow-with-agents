@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { render } from './helpers.mjs';
 import { siteConfig } from '../../js/site-config.js';
+import { FOLD_LINES } from '../../js/md.js';
 
 const { ui } = siteConfig;
 const fence = (lang, body) => `\`\`\`${lang}\n${body}\n\`\`\`\n`;
@@ -83,6 +84,49 @@ test('text fences have no language label', async ({ page }) => {
   await render(page, fence('text', 'hi'));
   await expect(page.locator('#doc .prompt')).toHaveCount(1);
   await expect(page.locator('#doc .prompt__lang')).toHaveCount(0);
+});
+
+// 긴 프롬프트 카드(FOLD_LINES줄 초과)는 앞부분만 보이게 접히고 펼치기 버튼이 붙는다. 원문은 그대로다.
+const lines = (n) => Array.from({ length: n }, (_, i) => `줄 ${i + 1}`).join('\n');
+
+test('long code blocks fold behind a toggle', async ({ page }) => {
+  const body = lines(FOLD_LINES + 1);
+  await render(page, fence('text', body));
+  const card = page.locator('#doc .prompt');
+  await expect(card).toHaveClass(/\bis-folded\b/);
+  const btn = card.locator('button[data-fold]');
+  await expect(btn).toHaveAttribute('aria-expanded', 'false');
+  await expect(btn).toHaveText(`${ui.expand} (${FOLD_LINES + 1}${ui.lineUnit})`);
+  const pre = card.locator('pre');
+  await expect(pre).toHaveAttribute('id', /.+/);
+  await expect(btn).toHaveAttribute('aria-controls', await pre.getAttribute('id'));
+  expect(await card.locator('code').evaluate((c) => c.textContent)).toBe(body);
+  await expect(card.locator('button[data-copy]')).toHaveCount(1);
+});
+
+test('code blocks up to the fold limit stay open', async ({ page }) => {
+  await render(page, fence('text', lines(FOLD_LINES)));
+  await expect(page.locator('#doc .prompt')).not.toHaveClass(/\bis-folded\b/);
+  await expect(page.locator('#doc button[data-fold]')).toHaveCount(0);
+});
+
+test('folded cards print in full without the toggle', async ({ page }) => {
+  await render(page, fence('text', lines(FOLD_LINES + 30)));
+  await page.addStyleTag({ url: '/css/tokens.css' });
+  await page.addStyleTag({ url: '/css/base.css' });
+  await page.addStyleTag({ url: '/css/site.css' });
+  const pre = page.locator('#doc .prompt pre');
+  expect(await pre.evaluate((p) => p.scrollHeight - p.clientHeight)).toBeGreaterThan(0);
+  await page.emulateMedia({ media: 'print' });
+  expect(await pre.evaluate((p) => p.scrollHeight - p.clientHeight)).toBeLessThanOrEqual(0);
+  await expect(page.locator('#doc button[data-fold]')).toBeHidden();
+});
+
+test('each folded card controls its own body', async ({ page }) => {
+  await render(page, fence('text', lines(FOLD_LINES + 5)) + '\n' + fence('text', lines(FOLD_LINES + 9)));
+  const ids = await page.locator('#doc button[data-fold]').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-controls')));
+  expect(ids).toHaveLength(2);
+  expect(new Set(ids).size).toBe(2);
 });
 
 test('box drawings become scrollable figures', async ({ page }) => {
