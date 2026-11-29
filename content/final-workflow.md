@@ -886,7 +886,7 @@ shape는 기획을 채팅에 보여 주고 멈춥니다(측정). 파일로 남�
 (선택2) shape 이후에 중간 brainstorming
 ```text
 /superpowers:brainstorming
-CLAUDE.md와  `docs/INDEX.md`, `docs/shape-home.md` 문서 지도를 읽고, 정해진 건 다시 묻지 말고 빈 곳만 하나씩 물어봐.
+CLAUDE.md와 `docs/INDEX.md`, `docs/shape-home.md` 문서 지도를 읽고, 정해진 건 다시 묻지 말고 빈 곳만 하나씩 물어봐.
 
 우선 홈 시안을 만들어야 해. 그걸 보고 전체적인 방향을 잡아야 하니까, 그걸 위해서 부족한 사항을 채우기 위해 brainstorming을 하는 거야. 디자인 방향을 잡으면 마지막에 최종적으로 한 번 더 brainstorming으로 스펙을 확립시킬 거야. 지금은 디자인 시안을 위해 부족한 점을 채우려고 하는 거야.
 
