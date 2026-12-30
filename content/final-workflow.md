@@ -852,9 +852,15 @@ gh repo view "$(gh api user -q .login)/claude-test-sandbox" --json visibility -q
 ```
 ````
 
-프로젝트 폴더에 넣고 `CLAUDE.md`나 다른 문서들에 넣고 연결되어 작업마다 읽히게 한다.
+프로젝트 폴더에 넣고 `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`나 다른 문서들에 넣고 연결되어 작업마다 읽히게 한다.
 ```text
-기본적인 전체 작업 규칙은 `.agents/rules/basic-work-rules.md`대로 시간 낭비 없이 진행되게 만들거나 프로젝트 `CLAUDE.md`를 만들고 포인터로 연결해서 문서가 자동으로 읽히게 만들어.
+기본적인 전체 작업 규칙인 `.agents/rules/basic-work-rules.md`를 프로젝트 `AGENTS.md`를 만들어 거기에 포인터로 연결해서 작업 규칙 문서가 자동으로 읽히게 만들어.
+```
+
+**메모리 대신 문서로 관리하기**
+```
+현재 사용자는 `메모리` 기능을 하지 않는다.
+프로젝트 별로 기억해야 할 정보들은 `project-memory.md` 파일을 만들어 거기에 기록하게 하고 이 문서를 프로젝트 `AGENTS.md`에 포인터로 연결해서 자동으로 읽히게 만들어.
 ```
 
 **프로젝트 준비**
